@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Bus Tickets</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, rgba(14, 165, 233, 0.42), rgba(255, 255, 255, 0.2) 34%, rgba(15, 23, 42, 0.18) 100%),
+        radial-gradient(circle at 12% 16%, rgba(255, 255, 255, 0.95) 0 38px, transparent 39px),
+        radial-gradient(circle at 20% 14%, rgba(255, 255, 255, 0.8) 0 28px, transparent 29px),
+        radial-gradient(circle at 78% 18%, rgba(255, 255, 255, 0.85) 0 34px, transparent 35px),
+        linear-gradient(135deg, transparent 0 62%, rgba(34, 197, 94, 0.32) 62% 72%, transparent 72%),
+        linear-gradient(180deg, #e0f2fe 0%, #f8fafc 56%, #334155 56%, #111827 100%);
+      background-attachment: fixed;
+    }
+
+    .seat {
+      width: 42px;
+      height: 42px;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 190px;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 82px, rgba(255, 255, 255, 0.78) 82px 132px, transparent 132px 214px),
+        linear-gradient(180deg, transparent 0 70px, rgba(15, 23, 42, 0.92) 70px 100%);
+      opacity: 0.8;
+      z-index: -1;
+    }
+
+    .bus-theme {
+      position: fixed;
+      right: clamp(14px, 6vw, 90px);
+      bottom: 78px;
+      width: min(360px, 62vw);
+      height: 128px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .bus-theme::before {
+      content: "";
+      position: absolute;
+      inset: 22px 0 28px;
+      border-radius: 20px 34px 16px 16px;
+      background:
+        linear-gradient(90deg, #ef4444 0 23%, #f97316 23% 100%);
+      box-shadow: 0 18px 34px rgba(15, 23, 42, 0.32);
+    }
+
+    .bus-theme::after {
+      content: "";
+      position: absolute;
+      left: 42px;
+      right: 74px;
+      top: 38px;
+      height: 34px;
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, #bae6fd 0 19%, transparent 19% 23%, #bae6fd 23% 42%, transparent 42% 46%, #bae6fd 46% 65%, transparent 65% 69%, #bae6fd 69% 100%);
+      box-shadow:
+        -10px 54px 0 -5px #111827,
+        -10px 54px 0 5px #e5e7eb,
+        218px 54px 0 -5px #111827,
+        218px 54px 0 5px #e5e7eb;
+    }
+  </style>
+</head>
+<body class="text-slate-900">
+  <div class="bus-theme"></div>
+
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-5 py-5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="h-11 w-11 rounded-lg bg-rose-600 text-white flex items-center justify-center">
+          <i data-lucide="bus-front"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold">Book Bus Tickets</h1>
+          <p class="text-sm text-slate-500">Find routes, choose seats, and confirm your trip.</p>
+        </div>
+      </div>
+
+      <div class="hidden sm:flex items-center gap-2 text-sm text-slate-600">
+        <i data-lucide="shield-check" class="h-5 w-5 text-emerald-600"></i>
+        Secure booking
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-5 py-6">
+    <section class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm">
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <label class="block">
+          <span class="text-sm font-semibold text-slate-700">From</span>
+          <select id="from-city" class="mt-2 w-full border border-slate-300 rounded-lg px-3 py-3 focus:outline-none focus:ring-2 focus:ring-rose-500">
+            <option>Chennai</option>
+            <option>Coimbatore</option>
+            <option>Madurai</option>
+            <option>Salem</option>
+            <option>Tiruchirappalli</option>
+            <option>Tirunelveli</option>
+            <option>Thanjavur</option>
+            <option>Vellore</option>
+            <option>Erode</option>
+            <option>Thoothukudi</option>
+          </select>
+        </label>
+
+        <label class="block">
+          <span class="text-sm font-semibold text-slate-700">To</span>
+          <select id="to-city" class="mt-2 w-full border border-slate-300 rounded-lg px-3 py-3 focus:outline-none focus:ring-2 focus:ring-rose-500">
+            <option>Bangalore</option>
+            <option>Chennai</option>
+            <option>Coimbatore</option>
+            <option>Madurai</option>
+            <option>Salem</option>
+            <option>Tiruchirappalli</option>
+            <option>Tirunelveli</option>
+            <option>Thanjavur</option>
+            <option>Vellore</option>
+            <option>Erode</option>
+            <option>Thoothukudi</option>
+            <option>Kanyakumari</option>
+            <option>Ramanathapuram</option>
+            <option>Sivagangai</option>
+            <option>Dindigul</option>
+            <option>Karur</option>
+            <option>Namakkal</option>
+            <option>Dharmapuri</option>
+            <option>Krishnagiri</option>
+            <option>Tiruppur</option>
+            <option>Virudhunagar</option>
+            <option>Cuddalore</option>
+            <option>Villupuram</option>
+            <option>Kanchipuram</option>
+            <option>Tiruvannamalai</option>
+            <option>Nagapattinam</option>
+          </select>
+        </label>
+
+        <label class="block">
+          <span class="text-sm font-semibold text-slate-700">Journey Date</span>
+          <input id="journey-date" type="date" class="mt-2 w-full border border-slate-300 rounded-lg px-3 py-3 focus:outline-none focus:ring-2 focus:ring-rose-500">
+        </label>
+
+        <label class="block">
+          <span class="text-sm font-semibold text-slate-700">Passengers</span>
+          <input id="passenger-count" type="number" min="1" max="6" value="1" class="mt-2 w-full border border-slate-300 rounded-lg px-3 py-3 focus:outline-none focus:ring-2 focus:ring-rose-500">
+        </label>
+
+        <button onclick="searchBuses()" class="mt-7 bg-rose-600 hover:bg-rose-700 text-white rounded-lg px-4 py-3 font-bold flex items-center justify-center gap-2">
+          <i data-lucide="search" class="h-5 w-5"></i>
+          Search
+        </button>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+      <div class="lg:col-span-2">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold">Available Buses</h2>
+          <span id="route-label" class="text-sm text-slate-500">Chennai to Bangalore</span>
+        </div>
+
+        <div id="bus-list" class="space-y-4"></div>
+      </div>
+
+      <aside class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm h-fit">
+        <div class="flex items-center gap-2 mb-4">
+          <i data-lucide="ticket" class="text-rose-600"></i>
+          <h2 class="text-xl font-bold">Booking Details</h2>
+        </div>
+
+        <div id="empty-selection" class="text-slate-500 text-sm py-8 text-center">
+          Select a bus and seats to continue.
+        </div>
+
+        <div id="booking-panel" class="hidden">
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between gap-4">
+              <span class="text-slate-500">Bus</span>
+              <span id="selected-bus" class="font-semibold text-right"></span>
+            </div>
+            <div class="flex justify-between gap-4">
+              <span class="text-slate-500">Route</span>
+              <span id="selected-route" class="font-semibold text-right"></span>
+            </div>
+            <div class="flex justify-between gap-4">
+              <span class="text-slate-500">Seats</span>
+              <span id="selected-seats" class="font-semibold text-right"></span>
+            </div>
+            <div class="flex justify-between gap-4 border-t border-slate-200 pt-3">
+              <span class="text-lg font-bold">Total</span>
+              <span id="selected-total" class="text-lg font-bold text-rose-600">Rs. 0</span>
+            </div>
+          </div>
+
+          <div class="mt-5 space-y-3">
+            <input id="customer-name" type="text" placeholder="Passenger name" class="w-full border border-slate-300 rounded-lg px-3 py-3 focus:outline-none focus:ring-2 focus:ring-rose-500">
+            <input id="customer-phone" type="tel" placeholder="Mobile number" class="w-full border border-slate-300 rounded-lg px-3 py-3 focus:outline-none focus:ring-2 focus:ring-rose-500">
+            <select id="payment-method" class="w-full border border-slate-300 rounded-lg px-3 py-3 focus:outline-none focus:ring-2 focus:ring-rose-500">
+              <option value="">Select payment method</option>
+              <option value="UPI">UPI</option>
+              <option value="Debit Card">Debit Card</option>
+              <option value="Credit Card">Credit Card</option>
+              <option value="Net Banking">Net Banking</option>
+            </select>
+          </div>
+
+          <button onclick="confirmBooking()" class="mt-5 w-full bg-slate-900 hover:bg-slate-800 text-white rounded-lg px-4 py-3 font-bold flex items-center justify-center gap-2">
+            <i data-lucide="check-circle" class="h-5 w-5"></i>
+            Confirm Booking
+          </button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div id="toast" class="hidden fixed right-5 top-5 bg-slate-900 text-white px-4 py-3 rounded-lg shadow-lg"></div>
+
+  <script>
+    const buses = [
+      {
+        id: 1,
+        name: "Royal Express",
+        type: "AC Sleeper",
+        start: "09:30 PM",
+        end: "05:45 AM",
+        duration: "8h 15m",
+        rating: 4.7,
+        price: 950,
+        booked: [3, 8, 14, 22]
+      },
+      {
+        id: 2,
+        name: "City Star Travels",
+        type: "Non-AC Seater",
+        start: "07:00 AM",
+        end: "02:30 PM",
+        duration: "7h 30m",
+        rating: 4.3,
+        price: 620,
+        booked: [1, 2, 11, 18, 19]
+      },
+      {
+        id: 3,
+        name: "Greenline Bus",
+        type: "AC Semi Sleeper",
+        start: "11:15 PM",
+        end: "06:40 AM",
+        duration: "7h 25m",
+        rating: 4.5,
+        price: 780,
+        booked: [5, 6, 12, 17, 24]
+      }
+    ];
+
+    let selectedBus = null;
+    let selectedSeats = [];
+
+    const busList = document.getElementById("bus-list");
+    const today = new Date().toISOString().split("T")[0];
+    document.getElementById("journey-date").value = today;
+    document.getElementById("journey-date").min = today;
+
+    function searchBuses() {
+      const from = document.getElementById("from-city").value.trim() || "From";
+      const to = document.getElementById("to-city").value.trim() || "To";
+      document.getElementById("route-label").innerText = from + " to " + to;
+      selectedBus = null;
+      selectedSeats = [];
+      renderBuses();
+      updateBookingPanel();
+      showToast("Buses updated for " + from + " to " + to);
+    }
+
+    function renderBuses() {
+      busList.innerHTML = "";
+
+      buses.forEach(bus => {
+        const card = document.createElement("div");
+        const isActive = selectedBus && selectedBus.id === bus.id;
+        card.className = "bg-white border rounded-lg p-5 shadow-sm " + (isActive ? "border-rose-500 ring-2 ring-rose-100" : "border-slate-200");
+
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-bold">${bus.name}</h3>
+              <p class="text-sm text-slate-500">${bus.type}</p>
+              <div class="mt-4 flex flex-wrap items-center gap-4 text-sm">
+                <span class="font-bold">${bus.start}</span>
+                <span class="text-slate-400">${bus.duration}</span>
+                <span class="font-bold">${bus.end}</span>
+                <span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-md font-semibold">${bus.rating} rating</span>
+              </div>
+            </div>
+            <div class="sm:text-right">
+              <p class="text-sm text-slate-500">Starting from</p>
+              <p class="text-2xl font-bold text-rose-600">Rs. ${bus.price}</p>
+              <button onclick="selectBus(${bus.id})" class="mt-3 bg-rose-600 hover:bg-rose-700 text-white rounded-lg px-4 py-2 font-bold">
+                ${isActive ? "Selected" : "View Seats"}
+              </button>
+            </div>
+          </div>
+          <div id="seat-map-${bus.id}" class="${isActive ? "" : "hidden"} mt-5 border-t border-slate-200 pt-5"></div>
+        `;
+
+        busList.appendChild(card);
+
+        if (isActive) {
+          renderSeatMap(bus);
+        }
+      });
+
+      refreshIcons();
+    }
+
+    function selectBus(id) {
+      selectedBus = buses.find(bus => bus.id === id);
+      selectedSeats = [];
+      renderBuses();
+      updateBookingPanel();
+    }
+
+    function renderSeatMap(bus) {
+      const seatMap = document.getElementById("seat-map-" + bus.id);
+      let seatsHtml = "";
+
+      for (let i = 1; i <= 24; i++) {
+        const isBooked = bus.booked.includes(i);
+        const isSelected = selectedSeats.includes(i);
+        const classes = isBooked
+          ? "bg-slate-200 text-slate-400 cursor-not-allowed"
+          : isSelected
+            ? "bg-rose-600 text-white"
+            : "bg-white hover:bg-rose-50 border-slate-300 text-slate-700";
+
+        seatsHtml += `
+          <button ${isBooked ? "disabled" : ""} onclick="toggleSeat(${i})" class="seat border rounded-md font-bold ${classes}">
+            ${i}
+          </button>
+        `;
+      }
+
+      seatMap.innerHTML = `
+        <div class="flex flex-wrap items-center gap-4 text-sm text-slate-600 mb-4">
+          <span class="flex items-center gap-2"><span class="h-4 w-4 border border-slate-300 rounded"></span>Available</span>
+          <span class="flex items-center gap-2"><span class="h-4 w-4 bg-rose-600 rounded"></span>Selected</span>
+          <span class="flex items-center gap-2"><span class="h-4 w-4 bg-slate-200 rounded"></span>Booked</span>
+        </div>
+        <div class="grid grid-cols-4 sm:grid-cols-6 gap-3 max-w-md">
+          ${seatsHtml}
+        </div>
+      `;
+    }
+
+    function toggleSeat(seatNumber) {
+      const passengerLimit = parseInt(document.getElementById("passenger-count").value, 10) || 1;
+
+      if (selectedSeats.includes(seatNumber)) {
+        selectedSeats = selectedSeats.filter(seat => seat !== seatNumber);
+      } else {
+        if (selectedSeats.length >= passengerLimit) {
+          showToast("You can select only " + passengerLimit + " seat(s).");
+          return;
+        }
+        selectedSeats.push(seatNumber);
+      }
+
+      renderBuses();
+      updateBookingPanel();
+    }
+
+    function updateBookingPanel() {
+      const emptySelection = document.getElementById("empty-selection");
+      const bookingPanel = document.getElementById("booking-panel");
+
+      if (!selectedBus || selectedSeats.length === 0) {
+        emptySelection.classList.remove("hidden");
+        bookingPanel.classList.add("hidden");
+        return;
+      }
+
+      const from = document.getElementById("from-city").value.trim() || "From";
+      const to = document.getElementById("to-city").value.trim() || "To";
+      const total = selectedSeats.length * selectedBus.price;
+
+      emptySelection.classList.add("hidden");
+      bookingPanel.classList.remove("hidden");
+      document.getElementById("selected-bus").innerText = selectedBus.name;
+      document.getElementById("selected-route").innerText = from + " to " + to;
+      document.getElementById("selected-seats").innerText = selectedSeats.join(", ");
+      document.getElementById("selected-total").innerText = "Rs. " + total;
+      refreshIcons();
+    }
+
+    function confirmBooking() {
+      const name = document.getElementById("customer-name").value.trim();
+      const phone = document.getElementById("customer-phone").value.trim();
+      const payment = document.getElementById("payment-method").value;
+
+      if (!name) {
+        alert("Please enter passenger name.");
+        return;
+      }
+
+      if (!phone) {
+        alert("Please enter mobile number.");
+        return;
+      }
+
+      if (!payment) {
+        alert("Please select payment method.");
+        return;
+      }
+
+      alert(
+        "Booking Confirmed!\n\n" +
+        "Passenger: " + name + "\n" +
+        "Bus: " + selectedBus.name + "\n" +
+        "Seats: " + selectedSeats.join(", ") + "\n" +
+        "Payment: " + payment
+      );
+
+      selectedBus.booked = selectedBus.booked.concat(selectedSeats);
+      selectedBus = null;
+      selectedSeats = [];
+      document.getElementById("customer-name").value = "";
+      document.getElementById("customer-phone").value = "";
+      document.getElementById("payment-method").value = "";
+      renderBuses();
+      updateBookingPanel();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.innerText = message;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 2500);
+    }
+
+    function refreshIcons() {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    renderBuses();
+    refreshIcons();
+  </script>
+</body>
+</html>
